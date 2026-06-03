@@ -407,10 +407,43 @@
       }
     }
 
-    .result-code {
-      margin-top: 10px;
-      font-size: clamp(2.3rem, 7vw, 5rem);
-      line-height: 1.05;
+    .result-heading {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+      max-width: 920px;
+    }
+
+    .result-type-line,
+    .result-name-line {
+      font-family: var(--serif);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    .result-type-line {
+      display: inline-flex;
+      width: fit-content;
+      max-width: 100%;
+      padding: 4px 12px 8px;
+      border-left: 4px solid var(--gold);
+      border-bottom: 2px solid rgba(242, 188, 75, 0.7);
+      background: linear-gradient(90deg, rgba(242, 188, 75, 0.18), rgba(255, 255, 255, 0));
+      font-size: clamp(1.85rem, 4.8vw, 3.65rem);
+      line-height: 1.06;
+    }
+
+    .result-name-line {
+      display: inline-flex;
+      width: fit-content;
+      max-width: 100%;
+      padding: 2px 12px 8px;
+      border-left: 4px solid var(--mint);
+      border-bottom: 2px solid rgba(100, 205, 179, 0.7);
+      background: linear-gradient(90deg, rgba(100, 205, 179, 0.16), rgba(255, 255, 255, 0));
+      font-size: clamp(2.7rem, 7.6vw, 5.35rem);
+      line-height: 1.02;
     }
 
     .quote {
@@ -617,6 +650,26 @@
         grid-template-columns: 1fr;
       }
 
+      .result-heading {
+        gap: 8px;
+      }
+
+      .result-type-line,
+      .result-name-line {
+        width: 100%;
+        display: block;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+      }
+
+      .result-type-line {
+        font-size: clamp(1.65rem, 9vw, 2.45rem);
+      }
+
+      .result-name-line {
+        font-size: clamp(2.25rem, 13vw, 3.6rem);
+      }
+
       .dimension-insights {
         grid-template-columns: 1fr;
       }
@@ -738,7 +791,10 @@ SFTI 并不试图判断谁更自律、谁更脆弱，也不会简单地把人划
       <div class="card result-card">
         <div class="content">
           <p class="eyebrow">你的 SFTI 人格类型是</p>
-          <div class="result-code" id="resultTitle"></div>
+          <div class="result-heading" aria-live="polite">
+            <div class="result-type-line" id="resultTypeLine"></div>
+            <div class="result-name-line" id="resultNameLine"></div>
+          </div>
           <blockquote class="quote" id="resultTag"></blockquote>
           <figure class="result-visual" id="resultVisual">
             <img id="resultImage" alt="" />
@@ -1031,9 +1087,16 @@ SFTI 并不试图判断谁更自律、谁更脆弱，也不会简单地把人划
       });
     }
 
+    function splitResultName(result) {
+      const [typeName = "", creativeName = result.name] = result.name.split(" / ").map((item) => item.trim());
+      return { typeName, creativeName };
+    }
+
     function renderResult(code, scores) {
       const result = results[code];
-      document.getElementById("resultTitle").textContent = `${code} · ${result.name}`;
+      const { typeName, creativeName } = splitResultName(result);
+      document.getElementById("resultTypeLine").textContent = `${code} · ${typeName}`;
+      document.getElementById("resultNameLine").textContent = creativeName;
       document.getElementById("resultTag").textContent = result.tag;
       renderResultImage(code, result);
       document.getElementById("resultAnalysis").textContent = result.analysis;
